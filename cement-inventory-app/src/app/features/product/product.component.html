@@ -1,0 +1,78 @@
+<div class="product-container">
+  <h2 class="page-title">📦 Product Management</h2>
+
+  <!-- Success/Error Messages -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+  <div class="alert alert-error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Create Product Form -->
+  <div class="card">
+    <h3 class="card-header">Create New Product</h3>
+    <form [formGroup]="productForm" (ngSubmit)="createProduct()">
+      <div class="form-group">
+        <label class="form-label">Product Name *</label>
+        <input type="text" class="form-control" formControlName="productName" placeholder="Portland Cement">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Unit *</label>
+        <select class="form-control" formControlName="unit">
+            <option value="">-- Select Unit --</option>
+            <option *ngFor="let unit of units" [value]="unit.unitName">
+            {{ unit.unitName }} ({{ unit.unitCode }})
+            </option>
+        </select>
+        <small>Select the unit of measurement</small>
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="productForm.invalid">
+        Create Product
+      </button>
+    </form>
+  </div>
+
+  <!-- Product List -->
+  <div class="card">
+    <div class="card-header flex-between">
+      <h3>Product List</h3>
+      <span class="badge badge-success">{{ products.length }} Products</span>
+    </div>
+
+    <div class="spinner" *ngIf="loading"></div>
+
+    <table class="table" *ngIf="!loading && products.length > 0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Product Name</th>
+          <th>Unit</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let product of products">
+          <td>{{ product.id }}</td>
+          <td>{{ product.productName }}</td>
+          <td>{{ product.unit }}</td>
+          <td>
+            <span class="badge badge-success">{{ product.status }}</span>
+          </td>
+          <td>
+            <button class="btn btn-danger btn-sm" (click)="deleteProduct(product.id!)">
+              Delete
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="no-data" *ngIf="!loading && products.length === 0">
+      <p>No products found. Create your first product above!</p>
+    </div>
+  </div>
+</div>  

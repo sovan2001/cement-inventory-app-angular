@@ -1,0 +1,20 @@
+<div class="app-container">
+  <!-- Navigation Header (hidden on login page) -->
+  <nav class="navbar" *ngIf="!isLoginPage() && authService.isLoggedIn()">
+    <div class="navbar-brand">
+      <h1>🏗️ Cement Inventory System</h1>
+    </div>
+    <ul class="navbar-menu">
+      <li><a routerLink="/dashboard" routerLinkActive="active">Dashboard</a></li>
+      <li><a routerLink="/employees" routerLinkActive="active">Employees</a></li>
+      <li><a routerLink="/customers" routerLinkActive="active">Customers</a></li>
+      <li><a routerLink="/products" routerLinkActive="active">Products</a></li>
+      <li><a (click)="logout()" class="logout-btn">Logout</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Content Area -->
+  <main class="main-content" [class.no-padding]="isLoginPage()">
+    <router-outlet></router-outlet>
+  </main>
+</div>

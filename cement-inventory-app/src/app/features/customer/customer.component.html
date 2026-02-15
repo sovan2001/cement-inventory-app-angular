@@ -1,0 +1,125 @@
+<div class="customer-container">
+  <h2 class="page-title">👥 Customer Management</h2>
+
+  <!-- Success/Error Messages -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+  <div class="alert alert-error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Create Customer Form -->
+  <div class="card">
+    <h3 class="card-header">Create New Customer</h3>
+    <form [formGroup]="customerForm" (ngSubmit)="createCustomer()">
+      <div class="form-group">
+        <label class="form-label">Customer Name *</label>
+        <input type="text" class="form-control" formControlName="customerName" placeholder="ABC Constructions">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <input type="text" class="form-control" formControlName="phone" placeholder="+91 9876543210">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Address (Optional)</label>
+        <textarea class="form-control" formControlName="address" rows="3" 
+                  placeholder="Enter full address"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Credit Limit *</label>
+        <input type="number" class="form-control" formControlName="creditLimit" placeholder="50000">
+        <small>Enter credit limit in rupees</small>
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="customerForm.invalid">
+        Create Customer
+      </button>
+    </form>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="card">
+    <h3 class="card-header">Search Customers</h3>
+    <div class="search-container">
+      <input type="text" 
+             class="form-control search-input" 
+             [(ngModel)]="searchTerm" 
+             (input)="searchCustomers()"
+             placeholder="Search by customer name or phone number...">
+      <button class="btn btn-secondary" (click)="clearSearch()" *ngIf="searchTerm">
+        Clear
+      </button>
+    </div>
+  </div>
+
+  <!-- Customer List -->
+  <div class="card">
+    <div class="card-header flex-between">
+      <h3>Customer List</h3>
+      <span class="badge badge-success">{{ filteredCustomers.length }} Customers</span>
+    </div>
+
+    <div class="spinner" *ngIf="loading"></div>
+
+    <table class="table" *ngIf="!loading && filteredCustomers.length > 0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Customer Name</th>
+          <th>Phone</th>
+          <th>Credit Limit</th>
+          <th>Address</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let customer of filteredCustomers">
+          <td>{{ customer.id }}</td>
+          <td>{{ customer.customerName }}</td>
+          <td>{{ customer.phone || 'N/A' }}</td>
+          <td>₹{{ customer.creditLimit | number:'1.2-2' }}</td>
+          <td>
+            <button class="btn btn-secondary btn-sm" 
+                    (click)="viewAddress(customer.address || '')"
+                    [disabled]="!customer.address">
+              {{ customer.address ? 'View Address' : 'No Address' }}
+            </button>
+          </td>
+          <td>
+            <span class="badge badge-success">{{ customer.status }}</span>
+          </td>
+          <td>
+            <button class="btn btn-danger btn-sm" (click)="deleteCustomer(customer.id!)">
+              Delete
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="no-data" *ngIf="!loading && filteredCustomers.length === 0">
+      <p>No customers found. Try a different search or create a new customer!</p>
+    </div>
+  </div>
+</div>
+
+<!-- Address Popup Modal -->
+<div class="modal-overlay" *ngIf="showAddressPopup" (click)="closeAddressPopup()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Customer Address</h3>
+      <button class="close-btn" (click)="closeAddressPopup()">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="address-text">{{ selectedAddress }}</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeAddressPopup()">Close</button>
+    </div>
+  </div>
+</div>
